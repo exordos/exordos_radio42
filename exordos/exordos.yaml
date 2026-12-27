@@ -1,0 +1,31 @@
+build:
+  deps:
+    - dst: /opt/radio42/app
+      path:
+        src: ../app
+      exclude: ["__pycache__", "*.pyc"]
+    - dst: /opt/radio42/public
+      path:
+        src: ../public
+    - dst: /opt/radio42/library
+      path:
+        src: ../library
+    - dst: /opt/radio42/seed
+      path:
+        src: ../seed
+    - dst: /opt/radio42/radio42.service
+      path:
+        src: systemd/radio42.service
+    - dst: /opt/radio42/bootstrap.sh
+      path:
+        src: images/bootstrap.sh
+  elements:
+    - manifest: manifests/Radio42.yaml.j2
+      images:
+        - name: radio42
+          format: zst
+          profile: exordos_base
+          profile_version: "1.2.1"
+          script: images/install.sh
+          override:
+            disk_size: "8G"
