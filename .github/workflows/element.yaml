@@ -1,0 +1,53 @@
+name: Radio42
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg openssl
+          python -m pip install 'tox>=4,<5'
+      - run: tox -e py,ruff
+      - run: node --check public/player.js && node --check public/mixer.js
+
+  build:
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, vm]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch and verify the CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh release download 3.3.16 --repo exordos/exordos --pattern exordos-linux
+          echo 'b78b94fbdd5d323ba409b5da1eb8f78211c7a4c02c9fa3f3a87e6404ce58c937  exordos-linux' | sha256sum --check
+          chmod 0755 exordos-linux
+      - name: Build and verify the element
+        run: |
+          set -euo pipefail
+          cli="$RUNNER_TEMP/exordos-linux"
+          "$cli" --config /dev/null build . -c exordos/exordos.yaml -o output
+          dir="output/exordos-elements/Radio42/$("$cli" get-version .)"
+          test -s "$dir/inventory.json"
+          "$cli" --config /dev/null em manifests validate "$dir/manifests/Radio42.yaml"
+          zstd -t "$dir/images/radio42.raw.zst"

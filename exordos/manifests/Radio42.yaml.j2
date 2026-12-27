@@ -1,0 +1,224 @@
+name: Radio42
+description: Radio42 Rock with Exordos IAM, track comments and personal libraries
+tags: [user]
+schema_version: 1
+version: "{{ version }}"
+api_version: v1
+requirements:
+  core:
+    from_version: "0.6.7"
+
+imports:
+  local_domain:
+    element: $core
+    kind: resource
+    link: $core.dns.domains.$local_domain
+
+resources:
+  $core.compute.nodes:
+    radio42:
+      name: radio42
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      cores: 2
+      ram: 4096
+      disk_spec:
+        kind: disks
+        disks:
+          - label: root
+            size: 8
+            image: "{{ images['radio42'] }}"
+          - label: data
+            size: 20
+
+  $core.secret.rsa_keys:
+    radio42_oidc_signing_key:
+      name: radio42-oidc-signing-key
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      constructor:
+        kind: plain
+      bitness: 2048
+  $core.iam.clients:
+    radio42_oidc:
+      name: Radio42 OIDC client
+      client_id: radio42-oidc
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      secret: $core.secret.passwords.$radio42_oidc_secret:value
+      signature_algorithm:
+        kind: RS256
+        secret_uuid: $core.secret.rsa_keys.$radio42_oidc_signing_key:uuid
+        previous_secret_uuid: null
+  $core.iam.idp:
+    radio42_idp:
+      name: Radio42 OIDC provider
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      iam_client: $core.iam.clients.$radio42_oidc:uuid
+      callback:
+        kind: callback_uri
+        callback: f"{$core.vs.variables.$radio42_endpoint:value}/auth/callback"
+      nonce_required: true
+      scope: openid profile
+  $core.secret.passwords:
+    radio42_oidc_secret:
+      name: radio42_oidc_secret
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      constructor:
+        kind: plain
+      method: AUTO_HEX
+      default_length: 32
+
+  $core.vs.variables:
+    radio42_iam_host:
+      name: radio42_iam_host
+      description: Trusted Core HTTPS host for Exordos IAM
+      tags: [user]
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      setter:
+        kind: selector
+        selector_strategy: latest
+    radio42_address:
+      name: radio42_address
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      setter:
+        kind: selector
+        selector_strategy: latest
+    radio42_endpoint:
+      name: radio42_endpoint
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      setter:
+        kind: selector
+        selector_strategy: latest
+    radio42_comfy_url:
+      name: radio42_comfy_url
+      description: ComfyUI base URL without credentials or disabled for offline playback
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      tags: [user]
+      setter:
+        kind: selector
+        selector_strategy: latest
+
+  $core.vs.values:
+    radio42_iam_host:
+      name: Radio42 IAM host
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      variable: $core.vs.variables.$radio42_iam_host:uuid
+      value: f"core.{$Radio42.imports.$local_domain:name}"
+    radio42_address:
+      name: Radio42 node address
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      read_only: true
+      variable: $core.vs.variables.$radio42_address:uuid
+      value: $core.compute.nodes.$radio42:default_network:ipv4
+    radio42_endpoint:
+      name: Radio42 HTTPS endpoint
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      read_only: true
+      variable: $core.vs.variables.$radio42_endpoint:uuid
+      value: f"https://{$core.vs.variables.$radio42_address:value}:18420"
+    radio42_comfy_url:
+      name: Radio42 generation service
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      variable: $core.vs.variables.$radio42_comfy_url:uuid
+      value: "disabled"
+
+  $core.config.configs:
+    radio42_address:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/address
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.vs.variables.$radio42_address:value
+    radio42_iam_host:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/iam-host
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.vs.variables.$radio42_iam_host:value
+    radio42_client:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/client
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.iam.clients.$radio42_oidc:uuid
+    radio42_provider:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/provider
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.iam.idp.$radio42_idp:uuid
+    radio42_secret:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/secret
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.secret.passwords.$radio42_oidc_secret:value
+    radio42_comfy_url:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      path: /etc/radio42/comfy-url
+      owner: root
+      group: radio42
+      mode: "0640"
+      target:
+        kind: node
+        node: $core.compute.nodes.$radio42:uuid
+      on_change:
+        kind: shell
+        command: systemctl try-restart radio42.service
+      body:
+        kind: text
+        content: $core.vs.variables.$radio42_comfy_url:value
+
+exports:
+  endpoint:
+    kind: resource
+    link: $core.vs.variables.$radio42_endpoint
+  iam_host:
+    kind: resource
+    link: $core.vs.variables.$radio42_iam_host
+  comfy_url:
+    kind: resource
+    link: $core.vs.variables.$radio42_comfy_url

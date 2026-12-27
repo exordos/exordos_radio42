@@ -1,0 +1,632 @@
+[
+  {
+    "id": "4276",
+    "title": "Утро туманное",
+    "author": "Иван Тургенев",
+    "url": "https://ilibrary.ru/text/4276/p.3/index.html"
+  },
+  {
+    "id": "4434",
+    "title": "Не скажу никому",
+    "author": "Алексей Кольцов",
+    "url": "https://ilibrary.ru/text/4434/p.1/index.html"
+  },
+  {
+    "id": "4436",
+    "title": "Не на радость, не на счастие",
+    "author": "Алексей Кольцов",
+    "url": "https://ilibrary.ru/text/4436/p.1/index.html"
+  },
+  {
+    "id": "998",
+    "title": "Парус",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/998/p.1/index.html"
+  },
+  {
+    "id": "1015",
+    "title": "Тучи",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/1015/p.1/index.html"
+  },
+  {
+    "id": "1040",
+    "title": "Утёс",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/1040/p.1/index.html"
+  },
+  {
+    "id": "1033",
+    "title": "Выхожу один я на дорогу",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/1033/p.1/index.html"
+  },
+  {
+    "id": "999",
+    "title": "На севере диком",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/999/p.1/index.html"
+  },
+  {
+    "id": "2519",
+    "title": "Светлый призрак",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/2519/p.1/index.html"
+  },
+  {
+    "id": "2545",
+    "title": "Романс",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/2545/p.1/index.html"
+  },
+  {
+    "id": "5216",
+    "title": "Казачья колыбельная песня",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/5216/p.1/index.html"
+  },
+  {
+    "id": "2535",
+    "title": "Коварной жизнью недовольный",
+    "author": "Михаил Лермонтов",
+    "url": "https://ilibrary.ru/text/2535/p.1/index.html"
+  },
+  {
+    "id": "562",
+    "title": "Вакхическая песня",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/562/p.1/index.html"
+  },
+  {
+    "id": "685",
+    "title": "Я вас любил",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/685/p.1/index.html"
+  },
+  {
+    "id": "246",
+    "title": "Узник",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/246/p.1/index.html"
+  },
+  {
+    "id": "647",
+    "title": "Не пой, красавица, при мне",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/647/p.1/index.html"
+  },
+  {
+    "id": "558",
+    "title": "Я помню чудное мгновенье",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/558/p.1/index.html"
+  },
+  {
+    "id": "608",
+    "title": "Зимняя дорога",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/608/p.1/index.html"
+  },
+  {
+    "id": "569",
+    "title": "Зимний вечер",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/569/p.1/index.html"
+  },
+  {
+    "id": "684",
+    "title": "Зимнее утро",
+    "author": "Александр Пушкин",
+    "url": "https://ilibrary.ru/text/684/p.1/index.html"
+  },
+  {
+    "id": "1320",
+    "title": "Шёпот, робкое дыханье",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1320/p.1/index.html"
+  },
+  {
+    "id": "1321",
+    "title": "Вечер",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1321/p.1/index.html"
+  },
+  {
+    "id": "1322",
+    "title": "Я пришёл к тебе с приветом",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1322/p.1/index.html"
+  },
+  {
+    "id": "1314",
+    "title": "На заре ты её не буди",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1314/p.1/index.html"
+  },
+  {
+    "id": "1318",
+    "title": "Сияла ночь",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1318/p.1/index.html"
+  },
+  {
+    "id": "1621",
+    "title": "Летний вечер тих и ясен",
+    "author": "Афанасий Фет",
+    "url": "https://ilibrary.ru/text/1621/p.1/index.html"
+  },
+  {
+    "id": "4696",
+    "title": "Летний вечер",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/4696/p.1/index.html"
+  },
+  {
+    "id": "1783",
+    "title": "Ветер принёс издалёка",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/1783/p.1/index.html"
+  },
+  {
+    "id": "1985",
+    "title": "Ночью вьюга снежная",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/1985/p.1/index.html"
+  },
+  {
+    "id": "1971",
+    "title": "Вечерние тени",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/1971/p.1/index.html"
+  },
+  {
+    "id": "1955",
+    "title": "Не пой ты мне",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/1955/p.1/index.html"
+  },
+  {
+    "id": "1784",
+    "title": "Тихо вечерние тени",
+    "author": "Александр Блок",
+    "url": "https://ilibrary.ru/text/1784/p.1/index.html"
+  },
+  {
+    "id": "1774",
+    "title": "Весенняя гроза",
+    "author": "Фёдор Тютчев",
+    "url": "https://ilibrary.ru/text/1774/p.1/index.html"
+  },
+  {
+    "id": "1661",
+    "title": "Весенние воды",
+    "author": "Фёдор Тютчев",
+    "url": "https://ilibrary.ru/text/1661/p.1/index.html"
+  },
+  {
+    "id": "1771",
+    "title": "Осенний вечер",
+    "author": "Фёдор Тютчев",
+    "url": "https://ilibrary.ru/text/1771/p.1/index.html"
+  },
+  {
+    "id": "1773",
+    "title": "Есть в осени первоначальной",
+    "author": "Фёдор Тютчев",
+    "url": "https://ilibrary.ru/text/1773/p.1/index.html"
+  },
+  {
+    "id": "1286",
+    "title": "Я встретил вас",
+    "author": "Фёдор Тютчев",
+    "url": "https://ilibrary.ru/text/1286/p.1/index.html"
+  },
+  {
+    "id": "1290",
+    "title": "Отговорила роща золотая",
+    "author": "Сергей Есенин",
+    "url": "https://ilibrary.ru/text/1290/p.1/index.html"
+  },
+  {
+    "id": "1297",
+    "title": "Берёза",
+    "author": "Сергей Есенин",
+    "url": "https://ilibrary.ru/text/1297/p.1/index.html"
+  },
+  {
+    "id": "1649",
+    "title": "Не жалею, не зову, не плачу",
+    "author": "Сергей Есенин",
+    "url": "https://ilibrary.ru/text/1649/p.1/index.html"
+  },
+  {
+    "id": "dg-disillusion",
+    "title": "Disillusion",
+    "artist": "DEgITx",
+    "author": "DEgITx",
+    "album": "Night",
+    "year": 2023,
+    "url": "https://degitx.bandcamp.com/track/disillusion-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/night",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-moonlight",
+    "title": "Moonlight & Sunrise",
+    "artist": "DEgITx",
+    "author": "Pierre de Monocle, DEgITx, Alexander Abramov (HerEyes Band)",
+    "album": "Night",
+    "year": 2023,
+    "url": "https://degitx.bandcamp.com/track/moonlight-sunrise-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/night",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-path",
+    "title": "Path",
+    "artist": "DEgITx",
+    "author": "DEgITx",
+    "album": "Night",
+    "year": 2023,
+    "url": "https://degitx.bandcamp.com/track/path-vocals-metal-version#lyrics",
+    "source": "https://degitx.bandcamp.com/album/night",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-memories",
+    "title": "Memories",
+    "artist": "DEgITx",
+    "author": "Andrey Alogrin, Pierre de Monocle, DEgITx",
+    "album": "Night",
+    "year": 2023,
+    "url": "https://degitx.bandcamp.com/track/memories-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/night",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-lands",
+    "title": "Lands Are Waiting",
+    "artist": "DEgITx",
+    "author": "Denis Maximov",
+    "album": "Night",
+    "year": 2023,
+    "url": "https://degitx.bandcamp.com/track/lands-are-waiting-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/night",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-hand",
+    "title": "Hand in Hand",
+    "artist": "DEgITx",
+    "author": "Graustroll, Pierre de Monocle",
+    "album": "Red Flower",
+    "year": 2017,
+    "url": "https://degitx.bandcamp.com/track/hand-in-hand-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/red-flower",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-forest",
+    "title": "Forest House",
+    "artist": "DEgITx",
+    "author": "Andrey Alogrin, Pierre de Monocle, DEgITx",
+    "album": "Digital Hell",
+    "year": 2019,
+    "url": "https://degitx.bandcamp.com/track/forest-house-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/digital-hell",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-warp",
+    "title": "Warp",
+    "artist": "DEgITx",
+    "author": "Pierre de Monocle, DEgITx",
+    "album": "Digital Hell",
+    "year": 2019,
+    "url": "https://degitx.bandcamp.com/track/warp-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/digital-hell",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-notforus",
+    "title": "Not for Us",
+    "artist": "DEgITx",
+    "author": "Alex Louder / Alexey Sudarenkov (Enimor, ex-Elzevir)",
+    "album": "Digital Hell",
+    "year": 2019,
+    "url": "https://degitx.bandcamp.com/track/not-for-us-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/digital-hell",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "dg-remember",
+    "title": "Remember Your Name",
+    "artist": "DEgITx",
+    "author": "Shuldih & Horu",
+    "album": "Forest Spirits",
+    "year": 2016,
+    "url": "https://degitx.bandcamp.com/track/remember-your-name-vocals#lyrics",
+    "source": "https://degitx.bandcamp.com/album/forest-spirits",
+    "rights": "CC BY 4.0",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-13",
+    "title": "Не цепляет",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Психопанк",
+    "year": 2021,
+    "url": "https://precherniy.bandcamp.com/track/--13#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--3",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-14",
+    "title": "Мамкин трейдер",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Психопанк",
+    "year": 2021,
+    "url": "https://precherniy.bandcamp.com/track/--14#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--3",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-20",
+    "title": "Он сгорел",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Психопанк",
+    "year": 2021,
+    "url": "https://precherniy.bandcamp.com/track/--20#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--3",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-16",
+    "title": "Психопанк",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Психопанк",
+    "year": 2021,
+    "url": "https://precherniy.bandcamp.com/track/--16#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--3",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-19",
+    "title": "Вопрос закрыт",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Психопанк",
+    "year": 2021,
+    "url": "https://precherniy.bandcamp.com/track/--19#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--3",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-7",
+    "title": "Не молчи",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Опять",
+    "year": 2020,
+    "url": "https://precherniy.bandcamp.com/track/--7#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--2",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-8",
+    "title": "Дом",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Опять",
+    "year": 2020,
+    "url": "https://precherniy.bandcamp.com/track/--8#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--2",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-9",
+    "title": "Страх",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Опять",
+    "year": 2020,
+    "url": "https://precherniy.bandcamp.com/track/--9#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--2",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-10",
+    "title": "Стена",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Опять",
+    "year": 2020,
+    "url": "https://precherniy.bandcamp.com/track/--10#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/--2",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-0918",
+    "title": "0918 (Депрессия)",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/0918#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-1337",
+    "title": "1337 (Иногда я сижу в интернете часами)",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/1337#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-15-16",
+    "title": "15-16 (Новый год)",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/15-16#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-ghost",
+    "title": "Призрак",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/-#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-2",
+    "title": "Мечта",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/--2#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "pre-4-32",
+    "title": "4-32 (Феникс)",
+    "artist": "Пречёрный",
+    "author": "Пречёрный",
+    "album": "Да, Нет, Не знаю",
+    "year": 2018,
+    "url": "https://precherniy.bandcamp.com/track/4-32#lyrics",
+    "source": "https://precherniy.bandcamp.com/album/-",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "ank-karakatitsa",
+    "title": "Каракатица",
+    "artist": "Ankylym",
+    "author": "il-78",
+    "album": "Vodonta (2018)",
+    "year": 2018,
+    "url": "https://ankylym.bandcamp.com/track/karakatitsa#lyrics",
+    "source": "https://ankylym.bandcamp.com/album/vodonta-2018",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "ank-ryby-govoryat",
+    "title": "Рыбы говорят",
+    "artist": "Ankylym",
+    "author": "il-78",
+    "album": "Vodonta (2018)",
+    "year": 2018,
+    "url": "https://ankylym.bandcamp.com/track/ryby-govoryat#lyrics",
+    "source": "https://ankylym.bandcamp.com/album/vodonta-2018",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "ank-vs-koza-vs-strekoza",
+    "title": "Коза vs Стрекоза",
+    "artist": "Ankylym",
+    "author": "il-78",
+    "album": "Vodonta (2018)",
+    "year": 2018,
+    "url": "https://ankylym.bandcamp.com/track/vs-koza-vs-strekoza#lyrics",
+    "source": "https://ankylym.bandcamp.com/album/vodonta-2018",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "ank-rastitelnyj-mir",
+    "title": "Растительный мир",
+    "artist": "Ankylym",
+    "author": "il-78",
+    "album": "Vodonta (2018)",
+    "year": 2018,
+    "url": "https://ankylym.bandcamp.com/track/rastitelnyj-mir#lyrics",
+    "source": "https://ankylym.bandcamp.com/album/vodonta-2018",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  },
+  {
+    "id": "ank-batrachomyomachia",
+    "title": "Батрахомиомахия",
+    "artist": "Ankylym",
+    "author": "il-78",
+    "album": "SMRT (2015)",
+    "year": 2015,
+    "url": "https://ankylym.bandcamp.com/track/batrachomyomachia#lyrics",
+    "source": "https://ankylym.bandcamp.com/album/smrt-2015",
+    "rights": "CC BY-NC-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "collection": "rock"
+  }
+]
