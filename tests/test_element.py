@@ -67,20 +67,31 @@ class ElementTests(unittest.TestCase):
             'f"https://{$core.vs.variables.$radio42_address:value}:18420"',
         )
         self.assertEqual(values["radio42_comfy_url"]["value"], "disabled")
-        for key in ("endpoint", "comfy_url"):
+        for key in ("endpoint", "comfy_url", "iam_host"):
             self.assertEqual(
                 self.manifest["exports"][key]["link"],
                 "$core.vs.variables.$radio42_" + key,
             )
 
     def test_service_configuration(self):
-        secret = self.resources["$core.secret.passwords"]["radio42_password"]
-        self.assertEqual(secret["method"], "AUTO_URL_SAFE")
+        secret = self.resources["$core.secret.passwords"]["radio42_oidc_secret"]
+        self.assertEqual(secret["method"], "AUTO_HEX")
         self.assertGreaterEqual(secret["default_length"], 32)
         self.assertNotIn("value", secret)
         self.assertEqual(
-            self.manifest["exports"]["password"]["link"],
-            "$core.secret.passwords.$radio42_password",
+            set(self.manifest["exports"]), {"endpoint", "comfy_url", "iam_host"}
+        )
+        provider = self.resources["$core.iam.idp"]["radio42_idp"]
+        client = self.resources["$core.iam.clients"]["radio42_oidc"]
+        self.assertTrue(provider["nonce_required"])
+        self.assertEqual(client["client_id"], "radio42-oidc")
+        self.assertEqual(
+            client["secret"], "$core.secret.passwords.$radio42_oidc_secret:value"
+        )
+        self.assertEqual(provider["iam_client"], "$core.iam.clients.$radio42_oidc:uuid")
+        self.assertEqual(
+            provider["callback"]["callback"],
+            'f"{$core.vs.variables.$radio42_endpoint:value}/auth/callback"',
         )
         unit = configparser.ConfigParser(strict=False)
         unit.read(ELEMENT / "systemd/radio42.service")
@@ -95,7 +106,10 @@ class ElementTests(unittest.TestCase):
         configs = self.resources["$core.config.configs"]
         for key, source in (
             ("address", "$core.vs.variables.$radio42_address:value"),
-            ("password", "$core.secret.passwords.$radio42_password:value"),
+            ("secret", "$core.secret.passwords.$radio42_oidc_secret:value"),
+            ("iam-host", "$core.vs.variables.$radio42_iam_host:value"),
+            ("client", "$core.iam.clients.$radio42_oidc:uuid"),
+            ("provider", "$core.iam.idp.$radio42_idp:uuid"),
             ("comfy-url", "$core.vs.variables.$radio42_comfy_url:value"),
         ):
             cfg = configs["radio42_" + key.replace("-", "_")]
@@ -113,7 +127,7 @@ class ElementTests(unittest.TestCase):
                 (ROOT / "library" / (entry["id"] + ".txt")).read_text().strip()
             )
         files = list((ROOT / "seed").glob("*.mp3"))
-        self.assertEqual(len(files), 8)
+        self.assertEqual(len(files), 3)
         for audio in files:
             meta = json.loads(audio.with_suffix(".json").read_text())
             self.assertEqual(meta["id"], audio.stem)

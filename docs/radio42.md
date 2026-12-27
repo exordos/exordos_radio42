@@ -1,8 +1,9 @@
 # Radio42 for Exordos Core
 
-Radio42 is a shared radio player. Each installation has one queue, listening
-history and list of favorites. Volume, station and the automatic generation
-switch belong to each browser. The interface is in Russian.
+Radio42 Rock shares a queue and rotation across the installation. Each
+listener has a personal library and comment history. See the [API guide](api.md)
+for sign-in, track credits, ratings and discussions. The bundled player
+interface is in Russian.
 
 ## Listen locally
 
@@ -12,10 +13,9 @@ loopback connections only. Set `RADIO42_PORT` to change the port and
 `RADIO42_DATA` to use a different data directory. The default data location
 is `~/.local/share/radio42`. Use a separate directory for each instance.
 
-Select a station in **Эфир** and press **Слушать**. Use **Тексты** to
+Open **Эфир** and press **Слушать**. Use **Тексты** to
 search by author, title or line. The heart adds the current performance
-to **Избранное**. All six stations work from the eight packaged recordings,
-including when no generator is available.
+to **Избранное**. Three rock recordings are included for playback without a generator.
 
 ## Build the element
 
@@ -56,29 +56,38 @@ public listener outside that network and does not create an Internet route.
 | Export | Purpose |
 | --- | --- |
 | `endpoint` | HTTPS URL on the node's IPv4 address, port 18420 |
-| `password` | Core-generated password for HTTP Basic user `radio42` |
+| `iam_host` | Trusted HTTPS host of the Exordos IAM service |
 | `comfy_url` | Optional generation backend, initially `disabled` |
 
-Before entering credentials, verify the self-signed certificate through
+Before using the endpoint, verify the self-signed certificate through
 a trusted node session. Only transfer the public certificate. Use
 `openssl x509 -in /var/lib/radio42/cert.pem -noout -fingerprint -sha256`
 on the node to compare fingerprints. The certificate is reissued on startup
 if the address changes or fewer than 30 days of validity remain. Restart
-the service within the renewal window. Treat the password as a service
-credential and retrieve it through Core. Anyone with access shares the
-same controls and can submit work to the configured backend.
+the service within the renewal window. Configure the trusted Core host before signing in.
+The element registers its own IAM client and provider. The default
+`radio42_iam_host` is `core.` followed by the Core local domain. For a Realm
+with a different HTTPS hostname, set the variable to its trusted Core
+hostname without a scheme, port or path. The listener and the node both
+need DNS and trusted HTTPS access to this host. Limit changes to this variable
+to trusted administrators because the service sends credentials to it.
 
 The service runs as `radio42`. Bootstrap waits for the dedicated mount and
-the three Core-managed files under `/etc/radio42`. Configuration updates
-restart a running service. Check `systemctl status radio42.service` and
+the Core-managed address, IAM host, client, provider, client secret and
+generation URL under `/etc/radio42`. Configuration updates restart a running
+service. Check `systemctl status radio42.service` and
 `mountpoint /var/lib/radio42` on the node. An unauthenticated HTTPS request
-to `/api/state` should return 401. After login, confirm that you can play
-a recording, switch stations and see a favorite after reloading the page.
+to `/api/v1/me` should return 401. After login, confirm the listener identity
+and check that a vote persists after reloading the library.
 
-`/var/lib/radio42` holds the TLS identity, `radio.json` and the generated
-`tracks/` cache. Retain the data disk across image updates. Each station
-keeps up to eight ordinary cached recordings in addition to the starter,
-favorite and active tracks. Favorites are uncapped, so monitor free space.
+`/var/lib/radio42` holds the TLS identity, `radio.json`, `listeners.sqlite3`
+and the generated `tracks/` cache. Retain the data disk across image updates.
+Treat the database as private user data. It stores IAM user IDs, votes,
+completed requests, comments and comment author names. Existing shared
+favorites stay protected from eviction without assigning them to a new
+IAM account. Old non-rock recordings remain on disk outside the active
+catalog. The cache keeps up to eight ordinary recordings in addition to
+starter, liked, ordered, discussed and active tracks. Monitor free space.
 
 ## Optional generation
 

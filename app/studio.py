@@ -44,29 +44,9 @@ SONGS = {
     for s in json.loads((LIB / "catalog.json").read_text())
 }
 GENRES = {
-    "synth": (
-        "Синтвейв",
-        "Retro cinematic synthwave pop, night drive. Pulsing analog octave bass, sparkling arpeggiators, lush synth pads, gated snare, strong soaring chorus. 110 BPM.",
-    ),
-    "lofi": (
-        "Лоу-фай",
-        "Mellow lo-fi soul. Warm Wurlitzer chords, gently detuned guitar, dusty boom bap, soft swinging rim clicks, deep rounded bass, intimate singing. 82 BPM.",
-    ),
-    "jazz": (
-        "Джаз",
-        "Acoustic small-club vocal jazz, velvety expressive phrasing. Swinging upright bass, piano, brush drums, short muted trumpet responses, smoky chords. 104 BPM.",
-    ),
-    "house": (
-        "Хаус",
-        "Melodic vocal deep house. Bouncy syncopated bass, crisp 4-on-the-floor dance beat, soulful piano stabs, infectious vocal hook, sidechained pads. 124 BPM.",
-    ),
     "rock": (
         "Рок",
         "Energetic alternative rock. Expressive rough-edged singing, overdriven electric guitar riffs, punchy live drums, dynamic bass, powerful chorus with wide guitars. 127 BPM.",
-    ),
-    "ambient": (
-        "Эмбиент",
-        "Ethereal ambient dream pop ballad. Clear delicate singing over slow evolving glass harmonics, felt piano, cello swells, vast reverb and sparse pulses. 76 BPM.",
     ),
 }
 # All of these recipes use the same rock station, cover, cache and history.

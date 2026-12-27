@@ -38,13 +38,13 @@ class BackendTests(unittest.TestCase):
             studio, "api", return_value={"exec_info": {"queue_remaining": 1}}
         ) as api:
             with self.assertRaises(BlockingIOError):
-                studio.generate("jazz", "998", self.data)
+                studio.generate("rock", "998", self.data)
             api.assert_called_once_with("prompt")
 
     def test_invalid_job_id_is_rejected_before_fetching_audio(self):
         replies = [{"exec_info": {"queue_remaining": 0}}, {"prompt_id": "../invalid"}]
         with mock.patch.object(studio, "api", side_effect=replies) as api:
             with self.assertRaises(ValueError):
-                studio.generate("jazz", "998", self.data)
+                studio.generate("rock", "998", self.data)
             self.assertEqual(api.call_count, 2)
         self.assertEqual(list(self.data.iterdir()), [])

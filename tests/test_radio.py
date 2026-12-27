@@ -13,7 +13,10 @@ class RadioTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.r = radio.Radio(pathlib.Path(tmp.name))
-        self.start = next(i for i, t in self.r.tracks.items() if t["genre"] == "synth")
+        self.start = next(
+            i for i, t in self.r.tracks.items() if t["song"] in studio.ROCK_TEXTS
+        )
+        self.r.prefs["heard"].update({i: 1 for i in self.r.tracks})
 
     def send(self, **args):
         with self.r.lock:
@@ -22,12 +25,35 @@ class RadioTests(unittest.TestCase):
     def pulse(self, i, live=True):
         self.send(action="pulse", tab="0123456789ab", id=i, live=live)
 
+    def test_order_is_owned_and_cancel_requires_owner(self):
+        with self.r.lock:
+            self.r.update(dict(action="order", song="998", genre="rock"), "alice")
+            self.assertNotIn("owner", self.r.snapshot(uid="bob")["manual"])
+            self.assertEqual(self.r.choose()["owner"], "alice")
+            with self.assertRaises(ValueError):
+                self.r.update(dict(action="cancel"), "bob")
+            self.r.update(dict(action="cancel"), "alice")
+            self.assertIsNone(self.r.manual)
+
+    def test_old_non_rock_recordings_stay_on_disk(self):
+        track = "e" * 32
+        audio = self.r.cache / (track + ".mp3")
+        audio.touch()
+        audio.with_suffix(".json").write_text(
+            json.dumps(dict(self.r.tracks[self.start], id=track, genre="jazz"))
+        )
+        new = radio.Radio(self.r.data)
+        self.assertNotIn(track, new.tracks)
+        self.assertTrue(audio.exists())
+        with self.assertRaises(ValueError):
+            self.send(action="order", genre="jazz", song="998")
+
     def test_idle(self):
         self.assertIsNone(self.r.choose())
         self.pulse(self.start, False)
         self.assertIsNone(self.r.choose())
         self.pulse(self.start)
-        self.assertEqual(self.r.choose()["genre"], "synth")
+        self.assertEqual(self.r.choose()["genre"], "rock")
         self.pulse(None)
         self.assertIsNone(self.r.choose())
 
@@ -39,28 +65,28 @@ class RadioTests(unittest.TestCase):
 
     def test_request(self):
         self.pulse(self.start)
-        self.send(action="order", song="998", genre="jazz")
+        self.send(action="order", song="998", genre="rock")
         self.assertTrue(self.r.choose()["manual"])
         self.assertEqual(self.r.choose()["song"], "998")
         chosen = self.r.choose()
         self.assertEqual(
             chosen["target"],
-            studio.plan("jazz", "998", chosen["seed"])["2"]["inputs"]["duration"],
+            studio.plan("rock", "998", chosen["seed"])["2"]["inputs"]["duration"],
         )
         with self.assertRaises(RuntimeError):
-            self.send(action="order", song="685", genre="synth")
+            self.send(action="order", song="685", genre="rock")
         with self.assertRaises(ValueError):
-            self.send(action="order", song="../bad", genre="synth")
+            self.send(action="order", song="../bad", genre="rock")
 
     def test_likes(self):
         self.send(action="like", id=self.start)
-        self.assertIn(self.start, radio.Radio(self.r.data).prefs["likes"])
+        self.assertIn(self.start, radio.Radio(self.r.data).library.liked("local"))
         self.send(action="like", id=self.start)
-        self.assertNotIn(self.start, radio.Radio(self.r.data).prefs["likes"])
+        self.assertNotIn(self.start, radio.Radio(self.r.data).library.liked("local"))
 
     def test_catalog(self):
         self.assertEqual(len(studio.SONGS), 70)
-        self.assertGreaterEqual(len(self.r.seed), 6)
+        self.assertEqual(len(self.r.seed), 3)
         for g in studio.GENRES:
             self.assertGreaterEqual(
                 sum(t["genre"] == g for t in self.r.tracks.values()), 1
@@ -126,7 +152,7 @@ class RadioTests(unittest.TestCase):
         self.assertEqual(len(studio.ROCK), 7)
         self.assertEqual(len(studio.ROCK_TEXTS), 30)
         self.assertEqual(len(studio.CLASSICS), 40)
-        self.assertEqual(len(studio.GENRES), 6)
+        self.assertEqual(set(studio.GENRES), {"rock"})
         for sid in studio.ROCK_TEXTS:
             song = studio.SONGS[sid]
             self.assertIn(song["rights"], ("CC BY 4.0", "CC BY-NC-SA 4.0"))
@@ -160,7 +186,7 @@ class RadioTests(unittest.TestCase):
         self.send(action="cancel")
         for k in range(10):
             self.pulse(self.start)
-            self.assertIn(self.r.choose()["song"], studio.CLASSICS)
+            self.assertIn(self.r.choose()["song"], studio.ROCK_TEXTS)
 
     def test_maximum_length(self):
         k = "c" * 32
@@ -212,8 +238,12 @@ class RadioTests(unittest.TestCase):
             self.r.files[k] = self.r.cache / (k + ".mp3")
             self.r.files[k].touch()
         self.send(action="like", id="0" * 32)
+        self.r.library.comment(("alice", "Alice"), f"{1:032x}", "Great!")
+        self.r.library.ordered("bob", f"{2:032x}")
         self.r.prune()
-        self.assertEqual(len(self.r.tracks), len(self.r.seed) + 8 + 1)
+        self.assertEqual(len(self.r.tracks), len(self.r.seed) + 8 + 3)
+        for i in range(3):
+            self.assertIn(f"{i:032x}", self.r.tracks)
         self.assertTrue(self.r.files["0" * 32].exists())
         self.assertTrue(self.r.seed.issubset(self.r.tracks))
 

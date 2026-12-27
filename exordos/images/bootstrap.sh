@@ -19,26 +19,30 @@ if ! mountpoint -q "$state"; then
     persist_migrate_complete
 fi
 
+files=(address iam-host client provider secret comfy-url)
 for _ in {1..150}; do
-    if [[ -s "$config/address" && -s "$config/password" && -s "$config/comfy-url" ]]; then
-        break
-    fi
+    missing=""
+    for name in "${files[@]}"; do
+        if [[ ! -s "$config/$name" ]]; then
+            missing=$name
+            break
+        fi
+    done
+    [[ -z "$missing" ]] && break
     sleep 2
 done
-for name in address password comfy-url; do
-    if [[ ! -s "$config/$name" ]]; then
-        echo "Missing Radio42 configuration file: $name" >&2
-        exit 1
-    fi
-done
+if [[ -n "$missing" ]]; then
+    echo "Missing Radio42 configuration file: $missing" >&2
+    exit 1
+fi
 
 systemctl enable --now radio42.service
 address=$(<"$config/address")
 for _ in {1..60}; do
-    # Check TLS and the login challenge without passing the password to curl.
+    # Check TLS and the login challenge without sending credentials.
     if [[ -s "$state/cert.pem" ]] && [[ $(curl -s --noproxy '*' --max-time 3 \
         --cacert "$state/cert.pem" -o /dev/null -w '%{http_code}' \
-        "https://$address:18420/api/state") == 401 ]]; then
+        "https://$address:18420/api/v1/me") == 401 ]]; then
         exit 0
     fi
     sleep 2

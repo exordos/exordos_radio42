@@ -1,7 +1,5 @@
 """Radio42 player with one shared library and a single generation queue."""
 
-import base64
-import hmac
 import http.server
 import ipaddress
 import json
@@ -11,11 +9,15 @@ import pathlib
 import random
 import re
 import secrets
+import sqlite3
 import ssl
 import subprocess
 import threading
 import time
 
+from app import api
+from app import iam
+from app import library
 from app import studio
 
 
@@ -38,11 +40,16 @@ def request_track(genre, song, manual):
     )
 
 
+def public_job(job):
+    return {k: v for k, v in job.items() if k != "owner"} if job else None
+
+
 class Radio:
     def __init__(self, data, seed=studio.ROOT / "seed", generator=True):
         self.data = data
         self.cache = data / "tracks"
         self.cache.mkdir(parents=True, exist_ok=True)
+        self.library = library.Library(data / "listeners.sqlite3")
         self.lock = threading.Condition()
         self.tracks = {}
         self.files = {}
@@ -73,6 +80,8 @@ class Radio:
             if f.stem in self.tracks:
                 continue
             t = json.loads(f.read_text())
+            if t.get("genre") not in studio.GENRES or t.get("song") not in studio.SONGS:
+                continue
             if not studio.MIN_SECONDS <= t["seconds"] <= studio.MAX_SECONDS:
                 continue
             if not f.with_suffix(".mp3").is_file() or f.stem != t["id"]:
@@ -89,7 +98,10 @@ class Radio:
 
     def prune(self):
         keep = (
-            set(self.prefs["likes"]) | self.seed | {x[0] for x in self.active.values()}
+            self.library.protected()
+            | set(self.prefs["likes"])
+            | self.seed
+            | {x[0] for x in self.active.values()}
         )
         for g in studio.GENRES:
             old = sorted(
@@ -111,14 +123,14 @@ class Radio:
                 self.files.pop(i)
                 self.prefs["heard"].pop(i, None)
 
-    def snapshot(self, legacy=False):
+    def snapshot(self, legacy=False, uid=iam.LOCAL[0]):
         self.load(self.seed_dir, True)
         state = dict(
             tracks=sorted(self.tracks.values(), key=lambda t: t["created"]),
-            likes=self.prefs["likes"],
+            likes=[key for key in self.library.liked(uid) if key in self.tracks],
             heard=self.prefs["heard"],
-            task=self.task,
-            manual=self.manual,
+            task=public_job(self.task),
+            manual=public_job(self.manual),
             completed=self.completed,
             issue=self.issue,
             online=self.online,
@@ -136,20 +148,17 @@ class Radio:
                     state[key] = None
         return state
 
-    def update(self, body):
+    def update(self, body, uid=iam.LOCAL[0]):
         action = body.get("action")
         i = body.get("id")
         if action == "like" and i in self.tracks:
-            likes = self.prefs["likes"]
-            if i in likes:
-                likes.remove(i)
-            else:
-                likes.insert(0, i)
-            self.save()
+            vote = "none" if i in self.library.liked(uid) else "like"
+            self.library.vote(uid, i, vote)
         elif action == "pulse":
             tab = body.get("tab", "")
             if not re.fullmatch("[0-9a-f-]{10,50}", tab):
                 raise ValueError()
+            tab = (uid, tab)
             if i is None:
                 self.active.pop(tab, None)
             elif i in self.tracks:
@@ -169,10 +178,12 @@ class Radio:
                 raise RuntimeError("Модель недоступна")
             if self.manual or (self.task and self.task["manual"]):
                 raise RuntimeError("Одна заявка уже принята")
-            self.manual = request_track(body["genre"], body["song"], True)
+            self.manual = dict(
+                request_track(body["genre"], body["song"], True), owner=uid
+            )
             self.retry = 0
             self.issue = None
-        elif action == "cancel" and self.manual:
+        elif action == "cancel" and self.manual and self.manual.get("owner") == uid:
             self.manual = None
         else:
             raise ValueError()
@@ -286,6 +297,7 @@ class Radio:
                     g = t["genre"]
                     self.record_choice(t)
                     if next_job["manual"]:
+                        self.library.ordered(next_job["owner"], t["id"])
                         self.completed = t["id"]
                     self.prune()
                     self.save()
@@ -295,12 +307,13 @@ class Radio:
                         "Track ready", g, t["song"], t["job"], t["elapsed"], flush=True
                     )
             except studio.TooShort as err:
-                print("Rejected track", next_job, str(err), flush=True)
+                print("Rejected track", next_job["song"], str(err), flush=True)
                 with self.lock:
                     if next_job["manual"] and not next_job.get("retried"):
                         self.manual = dict(
                             request_track(next_job["genre"], next_job["song"], True),
                             retried=True,
+                            owner=next_job["owner"],
                         )
                         self.issue = "short"
                     else:
@@ -340,26 +353,103 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def allowed(self):
+    def dispatch(self):
         hosts = self.headers.get_all("Host", [])
         if len(hosts) != 1 or hosts[0] not in self.server.hosts:
-            self.send_error(403)
-            return False
-        if self.server.authorization is not None:
-            value = self.headers.get("Authorization", "")
-            if not hmac.compare_digest(value.encode(), self.server.authorization):
-                self.send(
-                    b"", code=401, headers={"WWW-Authenticate": 'Basic realm="Radio42"'}
-                )
-                return False
-        return True
+            return self.reply({"error": "Invalid host"}, 403)
+        path, _, query = self.path.partition("?")
+        auth = self.server.iam
+        try:
+            if auth and self.command == "GET":
+                if path == "/auth/login":
+                    location, cookie = auth.start()
+                    return self.send(
+                        b"",
+                        code=303,
+                        headers={"Location": location, "Set-Cookie": cookie},
+                    )
+                if path == "/auth/callback":
+                    cookie = auth.finish(self.headers, query)
+                    return self.send(
+                        b"", code=303, headers={"Location": "/", "Set-Cookie": cookie}
+                    )
+            self.user = auth.identify(self.headers) if auth else iam.LOCAL
+            method = "GET" if self.command == "HEAD" else self.command
+            body = None
+            if method != "GET":
+                origin = self.server.scheme + "://" + hosts[0]
+                origins = self.headers.get_all("Origin", [])
+                if origins != [origin] and (
+                    origins or not auth or "Authorization" not in self.headers
+                ):
+                    return self.reply({"error": "Invalid origin"}, 403)
+                if self.headers.get_content_type() != "application/json":
+                    return self.reply({"error": "Expected application/json"}, 415)
+                lengths = self.headers.get_all("Content-Length", [])
+                if (
+                    len(lengths) != 1
+                    or "Transfer-Encoding" in self.headers
+                    or not 0 < int(lengths[0]) <= 16384
+                ):
+                    raise ValueError()
+                body = json.loads(self.rfile.read(int(lengths[0])).decode())
+                if not isinstance(body, dict):
+                    raise ValueError()
+                if path == "/auth/logout" and auth and method == "POST":
+                    return self.send(
+                        b"", code=204, headers={"Set-Cookie": auth.logout(self.headers)}
+                    )
+            if path.startswith("/api/v1/"):
+                with self.server.radio.lock:
+                    code, obj = api.handle(
+                        self.server.radio,
+                        self.user,
+                        method,
+                        path[len("/api/v1") :],
+                        query,
+                        body,
+                    )
+                return self.reply(obj, code)
+            if method == "GET":
+                return self.read_resource(path)
+            if method == "POST" and self.path == "/api/action":
+                with self.server.radio.lock:
+                    self.server.radio.update(body, self.user[0])
+                    resp = json.dumps(self.client_state()).encode()
+                return self.send(resp)
+            raise api.NotFound
+        except iam.Unauthorized:
+            if (
+                path == "/"
+                and self.command == "GET"
+                and "Authorization" not in self.headers
+            ):
+                return self.send(b"", code=303, headers={"Location": "/auth/login"})
+            return self.send(
+                b'{"error":"Authentication required"}',
+                code=401,
+                headers={"WWW-Authenticate": 'Bearer realm="Radio42"'},
+            )
+        except iam.Unavailable:
+            return self.reply({"error": "IAM unavailable"}, 503)
+        except api.NotFound:
+            return self.reply({"error": "Not found"}, 404)
+        except (ValueError, TypeError, RecursionError):
+            return self.reply({"error": "Invalid request"}, 400)
+        except sqlite3.Error:
+            return self.reply({"error": "Storage unavailable"}, 503)
+        except RuntimeError as err:
+            return self.reply({"error": str(err)}, 409)
+
+    do_GET = do_HEAD = do_POST = do_PUT = dispatch
 
     def send(
         self, data, ctype="application/json; charset=utf-8", code=200, headers=None
     ):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(data)))
+        if code != 204:
+            self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
@@ -390,15 +480,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         legacy = self.headers.get("Sec-Fetch-Mode") and not self.headers.get(
             "X-Radio-Catalog"
         )
-        return self.server.radio.snapshot(legacy)
+        return self.server.radio.snapshot(legacy, self.user[0])
 
-    def do_HEAD(self):
-        self.do_GET()
-
-    def do_GET(self):
-        if not self.allowed():
-            return
-        p = self.path.split("?")[0]
+    def read_resource(self, p):
         if p == "/api/library":
             return self.reply(
                 dict(
@@ -439,32 +523,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             (STATIC / name).read_bytes(),
             mimetypes.guess_type(name)[0] or "application/octet-stream",
         )
-
-    def do_POST(self):
-        if not self.allowed():
-            return
-        origin = self.server.scheme + "://" + self.headers["Host"]
-        if (
-            self.path != "/api/action"
-            or self.headers.get_all("Origin") != [origin]
-            or self.headers.get_content_type() != "application/json"
-        ):
-            return self.send_error(403)
-        try:
-            n = int(self.headers.get("Content-Length", "0"))
-            if not 0 < n <= 2048:
-                raise ValueError()
-            obj = json.loads(self.rfile.read(n))
-            if not isinstance(obj, dict):
-                raise TypeError()
-            with self.server.radio.lock:
-                self.server.radio.update(obj)
-                resp = json.dumps(self.client_state()).encode()
-            return self.send(resp)
-        except (ValueError, TypeError):
-            return self.reply({"error": "Неверная команда"}, 400)
-        except RuntimeError as err:
-            return self.reply({"error": str(err)}, 409)
 
 
 def tls_context(data, address):
@@ -526,13 +584,8 @@ def make_server(data, port, config=None):
     if config is None:
         address = "127.0.0.1"
         url = os.environ.get("RADIO42_COMFY_URL", "disabled")
-        authorization = None
     else:
         address = str(ipaddress.IPv4Address((config / "address").read_text().strip()))
-        password = (config / "password").read_text().strip()
-        if not re.fullmatch(r"[A-Za-z0-9_-]{32,128}={0,2}", password):
-            raise ValueError("Invalid Radio42 password configuration")
-        authorization = b"Basic " + base64.b64encode(("radio42:" + password).encode())
         url = (config / "comfy-url").read_text().strip()
 
     studio.COMFY = studio.comfy_url(url)
@@ -540,13 +593,18 @@ def make_server(data, port, config=None):
     tls = tls_context(data, address) if config is not None else None
     httpd = http.server.ThreadingHTTPServer((address, port), Handler)
     httpd.radio = player
-    httpd.authorization = authorization
+    httpd.iam = None
     httpd.scheme = "https" if tls else "http"
     httpd.hosts = {f"{address}:{httpd.server_port}"}
     if tls:
-        httpd.socket = tls.wrap_socket(
-            httpd.socket, server_side=True, do_handshake_on_connect=False
-        )
+        try:
+            httpd.iam = iam.IAM(config, f"https://{address}:{httpd.server_port}")
+            httpd.socket = tls.wrap_socket(
+                httpd.socket, server_side=True, do_handshake_on_connect=False
+            )
+        except Exception:
+            httpd.server_close()
+            raise
     else:
         httpd.hosts.add(f"localhost:{httpd.server_port}")
     return httpd
